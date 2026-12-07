@@ -1,7 +1,7 @@
 ARG REPO_BUILD_TAG
 ARG UBUNTU_VERSION="22.04"
 ARG BUILD_JOBS="2"
-ARG GOLANG_VERSION="1.25.14"
+ARG GOLANG_VERSION="1.27.4"
 ARG CBDB_DOWNLOAD_URL="https://github.com/apache/cloudberry"
 ARG CBDB_VERSION="2.2.0-incubating"
 ARG PXF_DOWNLOAD_URL="https://github.com/apache/cloudberry-pxf"
