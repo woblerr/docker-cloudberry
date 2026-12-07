@@ -9,9 +9,9 @@ ARG PXF_VERSION="2.2.0-incubating"
 ARG CBDB_BACKUP_DOWNLOAD_URL="https://github.com/apache/cloudberry-backup"
 ARG CBDB_BACKUP_VERSION="2.2.0-incubating"
 ARG WALG_DOWNLOAD_URL="https://github.com/wal-g/wal-g"
-ARG WALG_VERSION="v3.0.9"
+ARG WALG_VERSION="v3.0.11"
 ARG YPROXY_DOWNLOAD_URL="https://github.com/open-gpdb/yproxy"
-ARG YPROXY_VERSION="1.7.8"
+ARG YPROXY_VERSION="1.7.9"
 
 FROM ubuntu:${UBUNTU_VERSION} AS builder
 

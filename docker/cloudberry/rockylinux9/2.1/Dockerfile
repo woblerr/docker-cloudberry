@@ -12,8 +12,8 @@ ARG CBDB_BACKUP_DOWNLOAD_URL="https://github.com/apache/cloudberry-backup"
 ARG CBDB_BACKUP_VERSION="6c326e7889eee4508c1eaa6fe596d7f124faf0ed"
 ARG WALG_DOWNLOAD_URL="https://github.com/wal-g/wal-g"
 # Keep WAL-G pinned to a tested Cloudberry-compatible commit.
-ARG WALG_VERSION="v3.0.9"
-ARG GOSU_VERSION="1.19"
+ARG WALG_VERSION="v3.0.11"
+ARG GOSU_VERSION="1.20"
 
 FROM rockylinux/rockylinux:${ROCKY_VERSION} AS builder
 
