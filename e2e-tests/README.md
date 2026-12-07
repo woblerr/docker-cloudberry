@@ -3,7 +3,7 @@
 The following architecture is used to run the tests:
 
 * Separate containers with Cloudberry.
-* Separate containers for MinIO and nginx. Official images [minio/minio](https://hub.docker.com/r/minio/minio), [minio/mc](https://hub.docker.com/r/minio/mc) and [nginx](https://hub.docker.com/_/nginx) are used. It's necessary for S3 compatible storage for WAL archiving and backups.
+* [Silo](https://hub.docker.com/r/pgsty/silo) provides S3-compatible storage for WAL archiving, backups, and Yezzey. The Silo image also supplies `mc` for bucket setup. [Nginx](https://hub.docker.com/_/nginx) serves the HTTPS endpoint at `https://minio.local`.
 
 ## Prerequisites
 
@@ -107,7 +107,7 @@ docker compose -f ../docker-compose/docker-compose.with_mirrors_and_standby.yaml
 
 ### Yezzey tests
 
-The Yezzey suite is intentionally separate from `test-e2e` because it requires a Cloudberry 2.2 image. It starts Yproxy on the coordinator and both segment hosts, offloads AO and AOCO tables to MinIO, validates reads, DELETE/VACUUM, and loads the data back.
+The Yezzey suite is intentionally separate from `test-e2e` because it requires a Cloudberry 2.2 image. It starts Yproxy on the coordinator and both segment hosts, offloads AO and AOCO tables to Silo, validates reads, DELETE/VACUUM, and loads the data back.
 
 Run:
 
