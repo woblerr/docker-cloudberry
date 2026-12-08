@@ -13,7 +13,7 @@ Before running tests:
 
 2. Configure test environment by editing `e2e-tests/.env` file if needed.
 
-3. Prepare password files as described in [Prepare section](../README.md#prepare) for Docker Compose. In tests used ssh keys from `docker-compose/conf/ssh/` directory, so you can use them or create your own.
+3. Prepare password files as described in [Prepare section](../README.md#prepare) for Docker Compose. In tests used ssh keys from `docker-compose/conf/ssh/` directory, so you can use them or create your own. From the repository root, run `chmod 600 docker-compose/conf/ssh/id_rsa` so OpenSSH accepts the mounted private key.
 
 ## Running tests
 
