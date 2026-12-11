@@ -23,8 +23,12 @@ services:
       - ./wal-g/init_scripts/wal-g_init.sh:/docker-entrypoint-initdb.d/wal-g_init.sh
       - ./wal-g/init_scripts/table_init.sql:/docker-entrypoint-initdb.d/table_init.sql
     depends_on:
-      - segment1
-      - segment2
+      segment1:
+        condition: service_started
+      segment2:
+        condition: service_started
+      createbucket:
+        condition: service_completed_successfully
     networks:
       - cloudberry
 

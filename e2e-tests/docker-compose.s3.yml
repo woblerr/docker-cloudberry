@@ -2,7 +2,7 @@ version: '3'
 
 services:
   minio:
-    image: minio/minio:${IMAGE_TAG_MINIO}
+    image: pgsty/silo:${IMAGE_TAG_SILO}
     container_name: minio
     hostname: minio
     environment:
@@ -18,14 +18,14 @@ services:
       - cloudberry
       - cloudberry-restore
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "silo", "healthcheck", "cluster"]
       interval: 10s
       timeout: 5s
       retries: 3
       start_period: 5s
 
   createbucket:
-    image: minio/mc:${IMAGE_TAG_MINIO_MC}
+    image: pgsty/silo:${IMAGE_TAG_SILO}
     container_name: createbucket
     environment:
       - "MINIO_ROOT_USER"
@@ -37,19 +37,14 @@ services:
     depends_on:
       minio:
         condition: service_healthy
-      nginx:
-        condition: service_started
-    entrypoint: >
-      /bin/sh -c '
-      mc alias set \
-        "${S3_MINIO_HOSTNAME}" \
-        http://minio:9000 \
-        "${MINIO_ROOT_USER}" \
-        "${MINIO_ROOT_PASSWORD}";
-      mc mb "${S3_MINIO_HOSTNAME}"/"${S3_MINIO_BUCKET}";
-      mc admin user add "${S3_MINIO_HOSTNAME}" "${S3_MINIO_KEY}" "${S3_MINIO_KEY_SECRET}";
-      mc admin policy attach "${S3_MINIO_HOSTNAME}" readwrite --user="${S3_MINIO_KEY}"
-      '
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        mc alias set "$${S3_MINIO_HOSTNAME}" http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}"
+        mc mb --ignore-existing "$${S3_MINIO_HOSTNAME}/$${S3_MINIO_BUCKET}"
+        mc admin user add "$${S3_MINIO_HOSTNAME}" "$${S3_MINIO_KEY}" "$${S3_MINIO_KEY_SECRET}"
+        mc admin policy attach "$${S3_MINIO_HOSTNAME}" readwrite --user="$${S3_MINIO_KEY}"
     networks:
       - cloudberry
       - cloudberry-restore

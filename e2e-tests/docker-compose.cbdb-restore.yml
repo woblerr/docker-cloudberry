@@ -22,8 +22,12 @@ services:
       - ./wal-g/conf/wal-g.yaml:/tmp/wal-g.yaml
       - ./wal-g/conf/wal-g_restore.json:/tmp/wal-g_restore.json
     depends_on:
-      - segment1-restore
-      - segment2-restore
+      segment1-restore:
+        condition: service_started
+      segment2-restore:
+        condition: service_started
+      createbucket:
+        condition: service_completed_successfully
     networks:
       - cloudberry-restore
 
