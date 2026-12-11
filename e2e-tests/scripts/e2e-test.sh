@@ -23,6 +23,22 @@ get_table_data() {
     ORDER BY table_name;"
 }
 
+wait_for_wal_archiving() {
+    local config attempt
+    for attempt in $(seq 1 20); do
+        if config=$(exec_docker "${PRIMARY_MASTER_CONTAINER}" "gpconfig -s archive_command" 2>/dev/null) &&
+            [[ "${config}" == *"Values on all segments are consistent"* &&
+               "${config}" == *"wal-g seg wal-push"* ]]; then
+            echo "INFO - WAL-G archiving is ready on coordinator and segments"
+            return 0
+        fi
+        echo "INFO - Waiting for WAL-G archiving ($attempt/20)"
+        sleep 5
+    done
+    echo "ERROR - WAL-G archiving was not enabled within timeout"
+    return 1
+}
+
 switch_wal() {
     local port=$1
     exec_sql ${port} "SELECT pg_switch_wal() UNION ALL SELECT pg_switch_wal() FROM gp_dist_random('gp_id');"
@@ -94,11 +110,11 @@ restore_backup() {
 }
 
 echo "INFO - Check primary Cloudberry cluster"
-sleep 90
 echo "INFO - Waiting cluster startup on port ${GP_MASTER_PORT}"
-wait_for_service ${GP_MASTER_PORT}
+wait_for_service "${GP_MASTER_PORT}" 20
 echo "INFO - Waiting cluster startup on port ${GP_RESTORE_MASTER_PORT}"
-wait_for_service ${GP_RESTORE_MASTER_PORT}
+wait_for_service "${GP_RESTORE_MASTER_PORT}" 20
+wait_for_wal_archiving
 
 # Test restore full backup
 echo "INFO - Create backup full backup on primary cluster"
